@@ -1,13 +1,13 @@
 pub mod interval;
 
-use std::time::Instant;
 use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
+use std::time::Instant;
 use uuid::Uuid;
 
 use crate::identity::ApplicationIdentity;
-use crate::model::{ProviderType, WindowEvent};
 use crate::idle::SystemState;
+use crate::model::{ProviderType, WindowEvent};
 use interval::{ActivityInterval, IdleInterval, InactivityReason};
 
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
@@ -195,7 +195,11 @@ impl SessionManager {
         // 1. If transitioning out of Active -> close active interval & pause session
         if was_active && !will_be_active {
             if let Some(slice) = self.current_active_slice.take() {
-                let session_id = self.current_session.as_ref().map(|s| s.id).unwrap_or_else(Uuid::nil);
+                let session_id = self
+                    .current_session
+                    .as_ref()
+                    .map(|s| s.id)
+                    .unwrap_or_else(Uuid::nil);
                 let completed = close_active_slice(slice, session_id, now);
                 if let Some(ref mut session) = self.current_session {
                     session.duration_seconds += completed.duration_seconds;
@@ -210,7 +214,10 @@ impl SessionManager {
 
         // 2. If we had an open idle slice (e.g. Idle -> Locked or Locked -> Active), close it
         if let Some(idle_slice) = self.current_idle_slice.take() {
-            let duration_seconds = now.mono.saturating_duration_since(idle_slice.start_mono).as_secs();
+            let duration_seconds = now
+                .mono
+                .saturating_duration_since(idle_slice.start_mono)
+                .as_secs();
             let completed_idle = IdleInterval {
                 id: idle_slice.id,
                 reason: idle_slice.reason,
@@ -266,7 +273,11 @@ impl SessionManager {
         let mut update = SessionUpdate::default();
 
         if let Some(slice) = self.current_active_slice.take() {
-            let session_id = self.current_session.as_ref().map(|s| s.id).unwrap_or_else(Uuid::nil);
+            let session_id = self
+                .current_session
+                .as_ref()
+                .map(|s| s.id)
+                .unwrap_or_else(Uuid::nil);
             let completed = close_active_slice(slice, session_id, now);
             if let Some(ref mut session) = self.current_session {
                 session.duration_seconds += completed.duration_seconds;
@@ -276,7 +287,10 @@ impl SessionManager {
         }
 
         if let Some(idle_slice) = self.current_idle_slice.take() {
-            let duration_seconds = now.mono.saturating_duration_since(idle_slice.start_mono).as_secs();
+            let duration_seconds = now
+                .mono
+                .saturating_duration_since(idle_slice.start_mono)
+                .as_secs();
             let completed_idle = IdleInterval {
                 id: idle_slice.id,
                 reason: idle_slice.reason,
@@ -305,7 +319,10 @@ impl SessionManager {
 }
 
 fn close_active_slice(slice: ActiveSlice, session_id: Uuid, now: TimePoint) -> ActivityInterval {
-    let duration_seconds = now.mono.saturating_duration_since(slice.start_mono).as_secs();
+    let duration_seconds = now
+        .mono
+        .saturating_duration_since(slice.start_mono)
+        .as_secs();
     ActivityInterval {
         id: slice.id,
         session_id,

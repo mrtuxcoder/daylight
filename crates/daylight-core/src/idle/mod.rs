@@ -117,7 +117,9 @@ impl IdleSupervisor {
                     while let Some(ev) = sys_rx.recv().await {
                         let input = match ev {
                             SystemLifecycleEvent::ScreenLocked => RawInactivityInput::ScreenLocked,
-                            SystemLifecycleEvent::ScreenUnlocked => RawInactivityInput::ScreenUnlocked,
+                            SystemLifecycleEvent::ScreenUnlocked => {
+                                RawInactivityInput::ScreenUnlocked
+                            }
                             SystemLifecycleEvent::Suspending => RawInactivityInput::Suspending,
                             SystemLifecycleEvent::Resumed => RawInactivityInput::Resumed,
                         };
@@ -207,23 +209,41 @@ mod tests {
         assert_eq!(sm.current_state(), SystemState::Active);
 
         // Screen locks first
-        assert_eq!(sm.apply(RawInactivityInput::ScreenLocked), Some(SystemState::Locked));
+        assert_eq!(
+            sm.apply(RawInactivityInput::ScreenLocked),
+            Some(SystemState::Locked)
+        );
         // Then system suspends
-        assert_eq!(sm.apply(RawInactivityInput::Suspending), Some(SystemState::Suspended));
+        assert_eq!(
+            sm.apply(RawInactivityInput::Suspending),
+            Some(SystemState::Suspended)
+        );
         // Wayland idle fires while suspended -> state remains Suspended (no duplicate event)
         assert_eq!(sm.apply(RawInactivityInput::WaylandIdle), None);
         // System resumes -> still Locked because screen hasn't been unlocked yet!
-        assert_eq!(sm.apply(RawInactivityInput::Resumed), Some(SystemState::Locked));
+        assert_eq!(
+            sm.apply(RawInactivityInput::Resumed),
+            Some(SystemState::Locked)
+        );
         // User unlocks -> back to Active (even if WaylandIdle was set before)
-        assert_eq!(sm.apply(RawInactivityInput::ScreenUnlocked), Some(SystemState::Active));
+        assert_eq!(
+            sm.apply(RawInactivityInput::ScreenUnlocked),
+            Some(SystemState::Active)
+        );
     }
 
     #[test]
     fn test_idle_and_resume() {
         let mut sm = InactivityStateMachine::new();
-        assert_eq!(sm.apply(RawInactivityInput::WaylandIdle), Some(SystemState::Idle));
+        assert_eq!(
+            sm.apply(RawInactivityInput::WaylandIdle),
+            Some(SystemState::Idle)
+        );
         // Duplicate idle does not emit
         assert_eq!(sm.apply(RawInactivityInput::WaylandIdle), None);
-        assert_eq!(sm.apply(RawInactivityInput::WaylandActive), Some(SystemState::Active));
+        assert_eq!(
+            sm.apply(RawInactivityInput::WaylandActive),
+            Some(SystemState::Active)
+        );
     }
 }

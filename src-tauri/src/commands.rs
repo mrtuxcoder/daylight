@@ -3,8 +3,8 @@ use std::path::PathBuf;
 use tauri::{Manager, State};
 
 use daylight_core::analytics::{
-    AnalyticsEngine, AppDetailReport, AppUsageItem, DashboardReport, DateRangeSpec,
-    TimelineEntry, WebsiteDetailReport, WebsiteUsageItem,
+    AnalyticsEngine, AppDetailReport, AppUsageItem, DashboardReport, DateRangeSpec, TimelineEntry,
+    WebsiteDetailReport, WebsiteUsageItem,
 };
 use daylight_core::{
     install_user_service, uninstall_daylight as core_uninstall_daylight, uninstall_user_service,
@@ -126,7 +126,9 @@ pub async fn update_settings(
     if prev.start_on_login != settings.start_on_login {
         if settings.start_on_login {
             let res_dir = app.path().resource_dir().ok();
-            if let Some(daemon_bin) = crate::ensure_persistent_binary("daylightd", res_dir.as_deref()) {
+            if let Some(daemon_bin) =
+                crate::ensure_persistent_binary("daylightd", res_dir.as_deref())
+            {
                 let _ = install_user_service(&daemon_bin, true);
             }
         } else {
@@ -227,10 +229,7 @@ pub fn backup_database(state: State<'_, AppState>) -> Result<String, String> {
     let dest = daylight_data_dir()
         .join("backups")
         .join(format!("daylight-backup-{}.db", ts));
-    state
-        .repo
-        .backup_database(&dest)
-        .map_err(|e| e.to_string())
+    state.repo.backup_database(&dest).map_err(|e| e.to_string())
 }
 
 #[tauri::command]
@@ -239,10 +238,7 @@ pub fn export_all_json(state: State<'_, AppState>) -> Result<String, String> {
     let dest = daylight_data_dir()
         .join("exports")
         .join(format!("daylight-export-{}.json", ts));
-    state
-        .repo
-        .export_all_json(&dest)
-        .map_err(|e| e.to_string())
+    state.repo.export_all_json(&dest).map_err(|e| e.to_string())
 }
 
 #[tauri::command]

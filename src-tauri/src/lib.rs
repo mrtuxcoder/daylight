@@ -99,8 +99,7 @@ pub fn run() {
             let resume_item =
                 MenuItem::with_id(app, "resume", "Resume Tracking", true, None::<&str>)?;
             let quit_item = MenuItem::with_id(app, "quit", "Quit", true, None::<&str>)?;
-            let menu =
-                Menu::with_items(app, &[&show_item, &pause_item, &resume_item, &quit_item])?;
+            let menu = Menu::with_items(app, &[&show_item, &pause_item, &resume_item, &quit_item])?;
 
             let _tray = TrayIconBuilder::new()
                 .icon(app.default_window_icon().unwrap().clone())

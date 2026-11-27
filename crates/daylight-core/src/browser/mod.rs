@@ -1,9 +1,9 @@
 pub mod socket;
 
-use std::io::{Read, Write};
-use std::time::Instant;
 use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
+use std::io::{Read, Write};
+use std::time::Instant;
 use url::Url;
 use uuid::Uuid;
 
@@ -153,8 +153,7 @@ impl BrowserTracker {
                 ..
             } => {
                 self.browser = browser.clone();
-                update.finalized_visit =
-                    self.handle_foreground_tab(url, title, *is_incognito, now);
+                update.finalized_visit = self.handle_foreground_tab(url, title, *is_incognito, now);
             }
             BrowserEvent::TabUpdated {
                 browser,
@@ -169,8 +168,7 @@ impl BrowserTracker {
                     return update;
                 }
                 self.browser = browser.clone();
-                update.finalized_visit =
-                    self.handle_foreground_tab(url, title, *is_incognito, now);
+                update.finalized_visit = self.handle_foreground_tab(url, title, *is_incognito, now);
             }
             BrowserEvent::Heartbeat { browser, .. } => {
                 self.browser = browser.clone();
@@ -195,8 +193,7 @@ impl BrowserTracker {
             return self.close_open_visit(now);
         }
 
-        let Some((domain, sanitized_url)) =
-            sanitize_url(raw_url, self.privacy.record_full_url)
+        let Some((domain, sanitized_url)) = sanitize_url(raw_url, self.privacy.record_full_url)
         else {
             // Non-web internal page (about:blank, moz-extension:, etc.)
             return self.close_open_visit(now);
@@ -234,7 +231,10 @@ impl BrowserTracker {
 
     fn close_open_visit(&mut self, now: TimePoint) -> Option<CompletedWebsiteVisit> {
         let open = self.open_visit.take()?;
-        let duration_seconds = now.mono.saturating_duration_since(open.start_mono).as_secs();
+        let duration_seconds = now
+            .mono
+            .saturating_duration_since(open.start_mono)
+            .as_secs();
         Some(CompletedWebsiteVisit {
             id: open.id,
             browser_session_id: self.current_session_id,

@@ -1,8 +1,8 @@
+use async_trait::async_trait;
+use chrono::Utc;
 use std::path::PathBuf;
 use std::sync::{Arc, RwLock};
 use std::time::Duration as StdDuration;
-use async_trait::async_trait;
-use chrono::Utc;
 use tokio::sync::{mpsc, watch};
 use uuid::Uuid;
 
@@ -96,7 +96,10 @@ async fn test_engine_pause_resume_ignores_events_while_paused() {
         .await
         .unwrap();
     tokio::time::sleep(StdDuration::from_millis(40)).await;
-    assert_eq!(snapshot.read().unwrap().active_app.as_deref(), Some("firefox"));
+    assert_eq!(
+        snapshot.read().unwrap().active_app.as_deref(),
+        Some("firefox")
+    );
 
     // 2. Pause tracking
     cmd_tx.send(EngineCommand::Pause).await.unwrap();
@@ -161,7 +164,11 @@ fn test_uninstall_daylight_in_dirs() {
 
     // Populate simulated installed files
     std::fs::create_dir_all(home.join(".mozilla/native-messaging-hosts")).unwrap();
-    std::fs::write(home.join(".mozilla/native-messaging-hosts/org.daylight.browser.json"), "{}").unwrap();
+    std::fs::write(
+        home.join(".mozilla/native-messaging-hosts/org.daylight.browser.json"),
+        "{}",
+    )
+    .unwrap();
     std::fs::create_dir_all(data_home.join("applications")).unwrap();
     std::fs::write(data_home.join("applications/daylight.desktop"), "").unwrap();
     std::fs::create_dir_all(home.join("Desktop")).unwrap();

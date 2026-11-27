@@ -48,11 +48,18 @@ async fn run_engine_diag(
     println!("  DAYLIGHT v0.1 - Tracking Engine Live Diagnostic (--engine)");
     println!("============================================================");
     println!(" Desktop Target : KDE Plasma 6.8.3 (Wayland)");
-    println!(" Idle Threshold : {} seconds (ext_idle_notifier_v1)", idle_secs);
+    println!(
+        " Idle Threshold : {} seconds (ext_idle_notifier_v1)",
+        idle_secs
+    );
     println!(" Lifecycle      : ScreenSaver Lock + systemd PrepareForSleep");
     println!(
         " Persistence    : {}",
-        if persist { "SQLite enabled" } else { "In-memory only" }
+        if persist {
+            "SQLite enabled"
+        } else {
+            "In-memory only"
+        }
     );
     println!("------------------------------------------------------------\n");
 
@@ -169,7 +176,10 @@ async fn run_raw_diag() -> Result<(), Box<dyn std::error::Error>> {
             println!(" [OK] Tracking script registered and active in compositor.");
             println!(" [OK] Listening for active window focus changes...");
             println!("\nSwitch between applications to verify tracking.\nPress Ctrl+C to exit.\n");
-            println!("{:<12} | {:<25} | {:<8} | {:<50}", "TIME", "APPLICATION ID", "PID", "WINDOW TITLE");
+            println!(
+                "{:<12} | {:<25} | {:<8} | {:<50}",
+                "TIME", "APPLICATION ID", "PID", "WINDOW TITLE"
+            );
             println!("{:-<12}-+-{:-<25}-+-{:-<8}-+-{:-<50}", "", "", "", "");
             receiver
         }
@@ -208,7 +218,7 @@ async fn run_raw_diag() -> Result<(), Box<dyn std::error::Error>> {
                 let n = count_clone.fetch_add(1, Ordering::SeqCst) + 1;
                 let time_str = event.timestamp.format("%H:%M:%S%.3f").to_string();
                 let pid_str = event.pid.map(|p| p.to_string()).unwrap_or_else(|| "-".to_string());
-                
+
                 let title = if event.window_title.chars().count() > 48 {
                     let truncated: String = event.window_title.chars().take(45).collect();
                     format!("{}...", truncated)

@@ -1,6 +1,6 @@
-use std::time::{Duration as StdDuration, Instant};
 use async_trait::async_trait;
 use chrono::{Duration, Local, NaiveDate, TimeZone, Utc};
+use std::time::{Duration as StdDuration, Instant};
 use tokio::sync::{mpsc, watch};
 
 use daylight_core::{
@@ -39,7 +39,14 @@ fn test_application_switching_no_overlap() {
 
     let ev1 = make_event("firefox", "Mozilla Firefox", t0_wall);
     let id1 = make_identity("firefox", "Firefox");
-    let u1 = sm.on_window_event(&ev1, &id1, TimePoint { wall: t0_wall, mono: t0_mono });
+    let u1 = sm.on_window_event(
+        &ev1,
+        &id1,
+        TimePoint {
+            wall: t0_wall,
+            mono: t0_mono,
+        },
+    );
     assert!(u1.finalized_session.is_none());
 
     // Switch to VS Code after 45 seconds
@@ -47,9 +54,18 @@ fn test_application_switching_no_overlap() {
     let t1_wall = t0_wall + Duration::seconds(45);
     let ev2 = make_event("code", "main.rs - Visual Studio Code", t1_wall);
     let id2 = make_identity("code", "Visual Studio Code");
-    let u2 = sm.on_window_event(&ev2, &id2, TimePoint { wall: t1_wall, mono: t1_mono });
+    let u2 = sm.on_window_event(
+        &ev2,
+        &id2,
+        TimePoint {
+            wall: t1_wall,
+            mono: t1_mono,
+        },
+    );
 
-    let finalized = u2.finalized_session.expect("Firefox session should finalize");
+    let finalized = u2
+        .finalized_session
+        .expect("Firefox session should finalize");
     assert_eq!(finalized.app_identifier, "firefox");
     assert_eq!(finalized.duration_seconds, 45);
     assert_eq!(finalized.started_at, t0_wall);
@@ -71,7 +87,14 @@ fn test_duplicate_and_title_update_events() {
 
     let ev1 = make_event("firefox", "GitHub", t0_wall);
     let id1 = make_identity("firefox", "Firefox");
-    sm.on_window_event(&ev1, &id1, TimePoint { wall: t0_wall, mono: t0_mono });
+    sm.on_window_event(
+        &ev1,
+        &id1,
+        TimePoint {
+            wall: t0_wall,
+            mono: t0_mono,
+        },
+    );
 
     // Exact duplicate 5 seconds later
     let t1_mono = t0_mono + StdDuration::from_secs(5);
@@ -79,7 +102,10 @@ fn test_duplicate_and_title_update_events() {
     let u_dup = sm.on_window_event(
         &make_event("firefox", "GitHub", t1_wall),
         &id1,
-        TimePoint { wall: t1_wall, mono: t1_mono },
+        TimePoint {
+            wall: t1_wall,
+            mono: t1_mono,
+        },
     );
     assert!(u_dup.finalized_session.is_none());
     assert!(u_dup.completed_interval.is_none());
@@ -90,7 +116,10 @@ fn test_duplicate_and_title_update_events() {
     let u_tab = sm.on_window_event(
         &make_event("firefox", "Rust Docs", t2_wall),
         &id1,
-        TimePoint { wall: t2_wall, mono: t2_mono },
+        TimePoint {
+            wall: t2_wall,
+            mono: t2_mono,
+        },
     );
     assert!(u_tab.finalized_session.is_none());
     assert_eq!(sm.current_session().unwrap().window_title, "Rust Docs");
@@ -98,7 +127,13 @@ fn test_duplicate_and_title_update_events() {
     // Finalize at t=30s -> total active duration must be 30s
     let t3_mono = t0_mono + StdDuration::from_secs(30);
     let t3_wall = t0_wall + Duration::seconds(30);
-    let u_end = sm.finalize(TimePoint { wall: t3_wall, mono: t3_mono }, false);
+    let u_end = sm.finalize(
+        TimePoint {
+            wall: t3_wall,
+            mono: t3_mono,
+        },
+        false,
+    );
     assert_eq!(u_end.finalized_session.unwrap().duration_seconds, 30);
 }
 
@@ -111,7 +146,10 @@ fn test_idle_excludes_inactive_time_from_session() {
     sm.on_window_event(
         &make_event("org.kde.konsole", "bash", t0_wall),
         &make_identity("org.kde.konsole", "Konsole"),
-        TimePoint { wall: t0_wall, mono: t0_mono },
+        TimePoint {
+            wall: t0_wall,
+            mono: t0_mono,
+        },
     );
 
     // Active for 60s, then becomes Idle
@@ -155,7 +193,10 @@ fn test_sleep_and_resume_wall_clock_jump_ignored() {
     sm.on_window_event(
         &make_event("org.kde.kwrite", "notes.txt", t0_wall),
         &make_identity("org.kde.kwrite", "KWrite"),
-        TimePoint { wall: t0_wall, mono: t0_mono },
+        TimePoint {
+            wall: t0_wall,
+            mono: t0_mono,
+        },
     );
 
     // Active for 120s, then system suspends
@@ -300,11 +341,26 @@ async fn test_tracking_engine_with_simulated_provider() {
 #[test]
 fn test_inactivity_state_machine_exhaustively() {
     let mut sm = InactivityStateMachine::new();
-    assert_eq!(sm.apply(RawInactivityInput::WaylandIdle), Some(SystemState::Idle));
-    assert_eq!(sm.apply(RawInactivityInput::ScreenLocked), Some(SystemState::Locked));
-    assert_eq!(sm.apply(RawInactivityInput::Suspending), Some(SystemState::Suspended));
-    assert_eq!(sm.apply(RawInactivityInput::Resumed), Some(SystemState::Locked));
-    assert_eq!(sm.apply(RawInactivityInput::ScreenUnlocked), Some(SystemState::Active));
+    assert_eq!(
+        sm.apply(RawInactivityInput::WaylandIdle),
+        Some(SystemState::Idle)
+    );
+    assert_eq!(
+        sm.apply(RawInactivityInput::ScreenLocked),
+        Some(SystemState::Locked)
+    );
+    assert_eq!(
+        sm.apply(RawInactivityInput::Suspending),
+        Some(SystemState::Suspended)
+    );
+    assert_eq!(
+        sm.apply(RawInactivityInput::Resumed),
+        Some(SystemState::Locked)
+    );
+    assert_eq!(
+        sm.apply(RawInactivityInput::ScreenUnlocked),
+        Some(SystemState::Active)
+    );
 }
 
 #[test]

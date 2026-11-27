@@ -1,6 +1,6 @@
+use serde::{Deserialize, Serialize};
 use std::path::{Path, PathBuf};
 use std::process::Command;
-use serde::{Deserialize, Serialize};
 
 use crate::daemon::DaemonControlProxy;
 use crate::error::{DaylightError, Result};
@@ -132,12 +132,8 @@ pub async fn uninstall_daylight(options: UninstallOptions) -> UninstallReport {
         .unwrap_or_else(|| home.join(".local/share"));
     let runtime_dir = std::env::var_os("XDG_RUNTIME_DIR").map(PathBuf::from);
 
-    let removed_paths = uninstall_daylight_in_dirs(
-        &home,
-        &data_home,
-        runtime_dir.as_deref(),
-        &options,
-    );
+    let removed_paths =
+        uninstall_daylight_in_dirs(&home, &data_home, runtime_dir.as_deref(), &options);
 
     UninstallReport {
         stopped_daemon,

@@ -1,5 +1,5 @@
 {
-  "manifest_version": 2,
+  "manifest_version": 3,
   "name": "Daylight Activity Tracker",
   "version": "0.1.0",
   "description": "Privacy-first local website screen time tracker for Daylight. Tracks only foreground active tabs; excludes private windows.",
@@ -9,10 +9,9 @@
     "nativeMessaging"
   ],
   "background": {
-    "scripts": ["dist/background.js"],
-    "persistent": true
+    "scripts": ["dist/background.js"]
   },
-  "browser_action": {
+  "action": {
     "default_title": "Daylight Activity Tracker",
     "default_popup": "src/popup.html"
   },

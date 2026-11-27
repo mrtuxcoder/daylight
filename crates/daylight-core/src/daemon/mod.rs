@@ -145,9 +145,7 @@ pub async fn run_daemon(db_path: Option<PathBuf>) -> Result<()> {
     let status_snapshot = Arc::new(RwLock::new(EngineStatusSnapshot::default()));
 
     // Drain engine events in background task (persistence happens inside engine)
-    tokio::spawn(async move {
-        while let Some(_ev) = event_rx.recv().await {}
-    });
+    tokio::spawn(async move { while let Some(_ev) = event_rx.recv().await {} });
 
     // Expose DBus control interface
     let control_dbus = DaemonControlDbus {
@@ -160,7 +158,10 @@ pub async fn run_daemon(db_path: Option<PathBuf>) -> Result<()> {
         .serve_at(DAEMON_DBUS_PATH, control_dbus)?
         .build()
         .await?;
-    info!("Registered daemon control DBus service '{}'", DAEMON_DBUS_SERVICE);
+    info!(
+        "Registered daemon control DBus service '{}'",
+        DAEMON_DBUS_SERVICE
+    );
 
     if !settings.tracking_enabled {
         warn!("Tracking is disabled in user_settings; starting in paused state");

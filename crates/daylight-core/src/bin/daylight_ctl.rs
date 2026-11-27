@@ -94,7 +94,10 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
                 remove_binaries: true,
             })
             .await;
-            println!("Daylight uninstalled (daemon stopped: {}).", report.stopped_daemon);
+            println!(
+                "Daylight uninstalled (daemon stopped: {}).",
+                report.stopped_daemon
+            );
             for path in &report.removed_paths {
                 println!("  Removed: {}", path);
             }
@@ -105,7 +108,10 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
                 .expect("exe parent")
                 .join("daylight-native-host");
             if !host_exe.exists() {
-                eprintln!("Could not find daylight-native-host binary at {:?}", host_exe);
+                eprintln!(
+                    "Could not find daylight-native-host binary at {:?}",
+                    host_exe
+                );
                 std::process::exit(1);
             }
             let home = std::env::var_os("HOME")
@@ -122,7 +128,10 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
                 "allowed_extensions": ["daylight@daylight.local"]
             });
             std::fs::write(&manifest_path, serde_json::to_string_pretty(&manifest)?)?;
-            println!("Installed Firefox native messaging manifest at {:?}", manifest_path);
+            println!(
+                "Installed Firefox native messaging manifest at {:?}",
+                manifest_path
+            );
         }
         _ => {
             eprintln!("Usage: daylight-ctl <status|pause|resume|stop|install-service [--start]|uninstall-service|install-browser-host>");

@@ -1,6 +1,6 @@
-use std::path::PathBuf;
 use async_trait::async_trait;
 use chrono::Utc;
+use std::path::PathBuf;
 use tokio::sync::mpsc;
 use tracing::{debug, info, warn};
 use zbus::interface;
@@ -29,10 +29,7 @@ trait KWinScripting {
     async fn unload_script(&self, path: &str) -> zbus::Result<bool>;
 }
 
-#[zbus::proxy(
-    default_service = "org.kde.KWin",
-    interface = "org.kde.kwin.Script"
-)]
+#[zbus::proxy(default_service = "org.kde.KWin", interface = "org.kde.kwin.Script")]
 trait KWinScript {
     #[zbus(name = "run")]
     async fn run(&self) -> zbus::Result<()>;
@@ -116,6 +113,12 @@ impl KWinWaylandProvider {
     }
 }
 
+impl Default for KWinWaylandProvider {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 #[async_trait]
 impl TrackingProvider for KWinWaylandProvider {
     fn provider_type(&self) -> ProviderType {
@@ -151,7 +154,10 @@ impl TrackingProvider for KWinWaylandProvider {
             .build()
             .await?;
 
-        info!("Registered DBus service '{}' on session bus", DBUS_SERVICE_NAME);
+        info!(
+            "Registered DBus service '{}' on session bus",
+            DBUS_SERVICE_NAME
+        );
 
         // 2. Connect to KWin Scripting interface
         let kwin_scripting = KWinScriptingProxy::new(&connection).await?;

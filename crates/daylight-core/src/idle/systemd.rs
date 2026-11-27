@@ -54,14 +54,18 @@ pub async fn spawn_system_lifecycle_listeners(
 
                     match proxy.receive_active_changed().await {
                         Ok(mut stream) => {
-                            info!("Listening for org.freedesktop.ScreenSaver ActiveChanged signals");
+                            info!(
+                                "Listening for org.freedesktop.ScreenSaver ActiveChanged signals"
+                            );
                             while let Some(signal) = stream.next().await {
                                 if let Ok(args) = signal.args() {
                                     let ev = if *args.active() {
                                         debug!("ScreenSaver ActiveChanged(true) -> ScreenLocked");
                                         SystemLifecycleEvent::ScreenLocked
                                     } else {
-                                        debug!("ScreenSaver ActiveChanged(false) -> ScreenUnlocked");
+                                        debug!(
+                                            "ScreenSaver ActiveChanged(false) -> ScreenUnlocked"
+                                        );
                                         SystemLifecycleEvent::ScreenUnlocked
                                     };
                                     if tx_lock.send(ev).await.is_err() {

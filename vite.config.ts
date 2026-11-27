@@ -8,4 +8,14 @@ export default defineConfig({
     port: 1420,
     strictPort: true,
   },
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          recharts: ["recharts"],
+          icons: ["lucide-react"],
+        },
+      },
+    },
+  },
 });

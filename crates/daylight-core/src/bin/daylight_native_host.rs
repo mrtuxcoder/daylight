@@ -2,7 +2,9 @@ use std::io::{self, Write};
 use std::os::unix::net::UnixStream;
 
 use daylight_core::browser::socket::default_browser_socket_path;
-use daylight_core::browser::{read_native_message, write_native_message, BrowserEvent, NativeResponse};
+use daylight_core::browser::{
+    read_native_message, write_native_message, BrowserEvent, NativeResponse,
+};
 
 fn main() {
     let stdin = io::stdin();

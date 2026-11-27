@@ -1,6 +1,6 @@
+use chrono::{Duration, Utc};
 use std::io::Cursor;
 use std::time::{Duration as StdDuration, Instant};
-use chrono::{Duration, Utc};
 use uuid::Uuid;
 
 use daylight_core::browser::{
@@ -220,7 +220,10 @@ fn test_nested_browser_accounting_in_sqlite() {
             is_incognito: false,
             timestamp: None,
         },
-        TimePoint { wall: t0, mono: mono0 },
+        TimePoint {
+            wall: t0,
+            mono: mono0,
+        },
     );
     let yt = tracker
         .process_event(

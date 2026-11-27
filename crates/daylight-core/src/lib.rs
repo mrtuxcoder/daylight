@@ -33,6 +33,8 @@ pub use provider::{
     kwin::KWinWaylandProvider, AnyTrackingProvider, TrackingProvider,
 };
 pub use session::{
-    interval::{split_at_local_midnight, ActivityInterval, DaySlice, IdleInterval, InactivityReason},
+    interval::{
+        split_at_local_midnight, ActivityInterval, DaySlice, IdleInterval, InactivityReason,
+    },
     ApplicationSession, SessionManager, SessionStatus, SessionUpdate, TimePoint,
 };

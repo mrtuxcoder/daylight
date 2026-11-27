@@ -8,7 +8,10 @@ use daylight_core::{
 
 #[test]
 fn test_desktop_environment_detection() {
-    assert_eq!(detect_desktop_environment(Some("KDE")), ProviderType::KWinWayland);
+    assert_eq!(
+        detect_desktop_environment(Some("KDE")),
+        ProviderType::KWinWayland
+    );
     assert_eq!(
         detect_desktop_environment(Some("fedora:KDE")),
         ProviderType::KWinWayland
@@ -55,7 +58,9 @@ fn test_gnome_extension_install_and_uninstall_cleanup() {
             remove_binaries: false,
         },
     );
-    assert!(removed.iter().any(|p| p.contains("daylight@daylight.local")));
+    assert!(removed
+        .iter()
+        .any(|p| p.contains("daylight@daylight.local")));
     assert!(!ext_dir.exists());
 
     let _ = std::fs::remove_dir_all(&root);
@@ -95,7 +100,12 @@ async fn test_gnome_provider_dbus_window_changed() {
             "/org/daylight/Tracker",
             Some("org.daylight.Tracker"),
             "WindowChanged",
-            &("org.gnome.Terminal", "gnome-terminal-server", "bash", 4321i32),
+            &(
+                "org.gnome.Terminal",
+                "gnome-terminal-server",
+                "bash",
+                4321i32,
+            ),
         )
         .await
         .expect("Call WindowChanged");

@@ -38,7 +38,9 @@ fn test_migrations_and_seeded_data() {
     }
 
     let category_count: i64 = conn
-        .query_row("SELECT COUNT(*) FROM application_categories", [], |r| r.get(0))
+        .query_row("SELECT COUNT(*) FROM application_categories", [], |r| {
+            r.get(0)
+        })
         .unwrap();
     assert_eq!(category_count, 9);
 }

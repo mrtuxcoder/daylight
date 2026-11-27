@@ -1,7 +1,7 @@
-use std::path::{Path, PathBuf};
-use std::process::Command;
 use async_trait::async_trait;
 use chrono::Utc;
+use std::path::{Path, PathBuf};
+use std::process::Command;
 use tokio::sync::mpsc;
 use tracing::{debug, info, warn};
 use zbus::interface;
@@ -136,7 +136,10 @@ impl GnomeWaylandProvider {
                 );
             }
             Err(e) => {
-                warn!("gnome-extensions CLI not found ({}); ensure '{}' is enabled manually", e, GNOME_EXTENSION_UUID);
+                warn!(
+                    "gnome-extensions CLI not found ({}); ensure '{}' is enabled manually",
+                    e, GNOME_EXTENSION_UUID
+                );
             }
         }
     }

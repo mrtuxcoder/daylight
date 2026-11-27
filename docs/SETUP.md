@@ -1,12 +1,13 @@
 # Daylight Setup, Packaging & Verification Guide
 
-## 1. Environment Requirements (Fedora KDE Plasma Wayland)
+## 1. Environment Requirements (Linux Wayland)
 
-- **OS:** Fedora Linux (tested on Fedora 45)
-- **Desktop:** KDE Plasma 6.8.3 (`kwin_wayland`)
+- **OS:** Linux (tested on Fedora and Ubuntu 24.04)
+- **Desktop:** KDE Plasma 6+ (`kwin_wayland`) or GNOME 45+ (`gnome-shell` Wayland)
 - **Runtime:** `webkit2gtk4.1`, `gtk3`, `systemd --user`
 - **Build-Time System Packages (for Tauri 2 Desktop & AppImage):**
   ```bash
+  # Fedora
   sudo dnf install -y \
     dbus-devel \
     webkit2gtk4.1-devel \
@@ -113,6 +114,6 @@ The generated `.AppImage` will be written under `target/release/bundle/appimage/
 
 ## 6. Known Limitations (v0.1)
 
-- **KDE Plasma Wayland Only:** Active-window tracking implements KWin 6.8.3 Wayland scripting in v0.1; GNOME Wayland, Hyprland, Sway, and X11 providers are designed for future milestones via `TrackingProvider`.
+- **KDE Plasma & GNOME Wayland Only:** Active-window tracking supports KDE Plasma 6+ Wayland (via KWin scripting) and GNOME 45+ Wayland (via an auto-installed GNOME Shell extension); Hyprland, Sway, and X11 providers are planned for future milestones via `TrackingProvider`.
 - **Unsigned Firefox Add-on:** During development, the Firefox WebExtension is loaded via `about:debugging`.
 - **Unprivileged Wayland Confinement:** `daylightd` must run inside the user's graphical session with access to the session D-Bus and Wayland display.

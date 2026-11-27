@@ -1,13 +1,13 @@
+use serde::{Deserialize, Serialize};
 use std::sync::{Arc, RwLock};
 use std::time::Instant;
-use serde::{Deserialize, Serialize};
 use tokio::sync::{mpsc, watch};
 use tracing::{debug, info, warn};
 
 use crate::db::repository::StorageRepository;
 use crate::error::Result;
-use crate::idle::{IdleSupervisor, SystemState};
 use crate::identity::IdentityResolver;
+use crate::idle::{IdleSupervisor, SystemState};
 use crate::provider::TrackingProvider;
 use crate::session::interval::{ActivityInterval, IdleInterval};
 use crate::session::{ApplicationSession, SessionManager, TimePoint};
@@ -97,7 +97,16 @@ impl TrackingEngine {
     ) -> Result<SessionManager> {
         let (_cmd_tx, cmd_rx) = mpsc::channel(8);
         let status = Arc::new(RwLock::new(EngineStatusSnapshot::default()));
-        Self::run_with_controls(provider, config, storage, event_tx, cmd_rx, shutdown_rx, status).await
+        Self::run_with_controls(
+            provider,
+            config,
+            storage,
+            event_tx,
+            cmd_rx,
+            shutdown_rx,
+            status,
+        )
+        .await
     }
 
     /// Full tracking engine loop with persistence, pause/resume commands, and live status snapshot.
@@ -255,7 +264,9 @@ impl TrackingEngine {
                     warn!("Failed to persist activity interval: {}", e);
                 }
             }
-            let _ = event_tx.send(EngineEvent::IntervalCompleted(interval)).await;
+            let _ = event_tx
+                .send(EngineEvent::IntervalCompleted(interval))
+                .await;
         }
         if let Some(idle) = update.completed_idle {
             if let Some(ref repo) = storage {
@@ -273,7 +284,9 @@ impl TrackingEngine {
                     warn!("Failed to persist finalized session: {}", e);
                 }
             }
-            let _ = event_tx.send(EngineEvent::SessionCompleted(finalized)).await;
+            let _ = event_tx
+                .send(EngineEvent::SessionCompleted(finalized))
+                .await;
         }
     }
 

@@ -1,8 +1,8 @@
 pub mod repository;
 
+use rusqlite::Connection;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
-use rusqlite::Connection;
 use tracing::{debug, info};
 
 use crate::error::Result;
@@ -98,7 +98,10 @@ impl Database {
             )?;
 
             if !already_applied {
-                debug!("Applying SQLite migration {}: {}", migration.version, migration.name);
+                debug!(
+                    "Applying SQLite migration {}: {}",
+                    migration.version, migration.name
+                );
                 let tx = conn.transaction()?;
                 tx.execute_batch(migration.sql)?;
                 tx.execute(
@@ -106,7 +109,10 @@ impl Database {
                     rusqlite::params![migration.version, migration.name],
                 )?;
                 tx.commit()?;
-                info!("Applied SQLite migration {}: {}", migration.version, migration.name);
+                info!(
+                    "Applied SQLite migration {}: {}",
+                    migration.version, migration.name
+                );
             }
         }
 

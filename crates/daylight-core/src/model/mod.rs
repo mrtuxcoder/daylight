@@ -51,4 +51,3 @@ mod tests {
         assert_eq!(deserialized.provider, ProviderType::KWinWayland);
     }
 }
-

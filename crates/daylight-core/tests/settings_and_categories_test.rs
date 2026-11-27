@@ -4,9 +4,7 @@ use uuid::Uuid;
 use daylight_core::analytics::AnalyticsEngine;
 use daylight_core::browser::CompletedWebsiteVisit;
 use daylight_core::session::interval::ActivityInterval;
-use daylight_core::{
-    ApplicationSession, Database, ProviderType, SessionStatus, StorageRepository,
-};
+use daylight_core::{ApplicationSession, Database, ProviderType, SessionStatus, StorageRepository};
 
 #[test]
 fn test_categories_rename_and_exclusions() {
@@ -77,7 +75,8 @@ fn test_categories_rename_and_exclusions() {
     assert_eq!(apps[0].category_name, "Research");
 
     // Exclude application -> omitted from dashboard active total
-    repo.set_application_excluded("org.kde.okular", true).unwrap();
+    repo.set_application_excluded("org.kde.okular", true)
+        .unwrap();
     let report = AnalyticsEngine::new(&repo)
         .query_dashboard_for_dates(today, today, today)
         .unwrap();
@@ -146,8 +145,14 @@ fn test_backup_export_and_delete_all_data() {
 
     // 3. Delete all collected data (preserves categories & settings)
     repo.delete_all_collected_data().unwrap();
-    assert!(AnalyticsEngine::new(&repo).list_applications().unwrap().is_empty());
-    assert!(AnalyticsEngine::new(&repo).list_websites().unwrap().is_empty());
+    assert!(AnalyticsEngine::new(&repo)
+        .list_applications()
+        .unwrap()
+        .is_empty());
+    assert!(AnalyticsEngine::new(&repo)
+        .list_websites()
+        .unwrap()
+        .is_empty());
     assert_eq!(repo.list_categories().unwrap().len(), 9);
     assert_eq!(repo.get_settings().unwrap().idle_threshold_seconds, 60);
 

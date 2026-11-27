@@ -44,7 +44,7 @@ function connectNative(): void {
 
 function scheduleReconnect(): void {
   if (reconnectTimer !== null) return;
-  reconnectTimer = window.setTimeout(() => {
+  reconnectTimer = globalThis.setTimeout(() => {
     reconnectTimer = null;
     connectNative();
   }, 5000);
@@ -195,6 +195,14 @@ browser.runtime.onMessage.addListener((msg: unknown) => {
     });
   }
   return undefined;
+});
+
+browser.runtime.onInstalled.addListener(() => {
+  connectNative();
+});
+
+browser.runtime.onStartup.addListener(() => {
+  connectNative();
 });
 
 connectNative();

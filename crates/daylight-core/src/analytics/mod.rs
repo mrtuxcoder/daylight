@@ -1,6 +1,6 @@
-use std::collections::HashMap;
 use chrono::{DateTime, Datelike, Duration, Local, NaiveDate, TimeZone, Timelike, Utc};
 use serde::{Deserialize, Serialize};
+use std::collections::HashMap;
 
 use crate::db::repository::StorageRepository;
 use crate::error::Result;
@@ -15,7 +15,10 @@ pub enum DateRangeSpec {
     Last30Days,
     ThisWeek,
     ThisMonth,
-    Custom { start_date: String, end_date: String },
+    Custom {
+        start_date: String,
+        end_date: String,
+    },
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -164,13 +167,21 @@ impl<'a> AnalyticsEngine<'a> {
                 (today - Duration::days(offset), today)
             }
             DateRangeSpec::ThisMonth => {
-                let start = NaiveDate::from_ymd_opt(today.year(), today.month(), 1).unwrap_or(today);
+                let start =
+                    NaiveDate::from_ymd_opt(today.year(), today.month(), 1).unwrap_or(today);
                 (start, today)
             }
-            DateRangeSpec::Custom { start_date, end_date } => {
+            DateRangeSpec::Custom {
+                start_date,
+                end_date,
+            } => {
                 let s = NaiveDate::parse_from_str(start_date, "%Y-%m-%d").unwrap_or(today);
                 let e = NaiveDate::parse_from_str(end_date, "%Y-%m-%d").unwrap_or(s);
-                if e < s { (e, s) } else { (s, e) }
+                if e < s {
+                    (e, s)
+                } else {
+                    (s, e)
+                }
             }
         }
     }
@@ -252,18 +263,20 @@ impl<'a> AnalyticsEngine<'a> {
                     .or_insert_with(|| (cat_color.clone(), 0));
                 cat_entry.1 += slice.duration_seconds;
 
-                let app_entry = app_map.entry(app_id.clone()).or_insert_with(|| AppUsageItem {
-                    app_identifier: app_id.clone(),
-                    display_name: disp.clone(),
-                    category_name: cat_name.clone(),
-                    category_color: cat_color.clone(),
-                    icon_path: icon.clone(),
-                    duration_seconds: 0,
-                    today_seconds: 0,
-                    weekly_seconds: 0,
-                    session_count: 0,
-                    is_excluded: excluded != 0,
-                });
+                let app_entry = app_map
+                    .entry(app_id.clone())
+                    .or_insert_with(|| AppUsageItem {
+                        app_identifier: app_id.clone(),
+                        display_name: disp.clone(),
+                        category_name: cat_name.clone(),
+                        category_color: cat_color.clone(),
+                        icon_path: icon.clone(),
+                        duration_seconds: 0,
+                        today_seconds: 0,
+                        weekly_seconds: 0,
+                        session_count: 0,
+                        is_excluded: excluded != 0,
+                    });
                 app_entry.duration_seconds += slice.duration_seconds;
             }
         }
@@ -310,11 +323,7 @@ impl<'a> AnalyticsEngine<'a> {
         }
         drop(sess_stmt);
 
-        let average_session_seconds = if session_count > 0 {
-            sum_session_seconds / session_count
-        } else {
-            0
-        };
+        let average_session_seconds = sum_session_seconds.checked_div(session_count).unwrap_or(0);
 
         // 3. Idle intervals
         let mut idle_stmt = conn.prepare(
@@ -372,16 +381,18 @@ impl<'a> AnalyticsEngine<'a> {
         for row in web_rows {
             let (domain, favicon, excluded, dur) = row?;
             let d = dur.max(0) as u64;
-            let entry = web_map.entry(domain.clone()).or_insert_with(|| WebsiteUsageItem {
-                domain,
-                favicon_path: favicon,
-                duration_seconds: 0,
-                today_seconds: 0,
-                weekly_seconds: 0,
-                visit_count: 0,
-                average_visit_seconds: 0,
-                is_excluded: excluded != 0,
-            });
+            let entry = web_map
+                .entry(domain.clone())
+                .or_insert_with(|| WebsiteUsageItem {
+                    domain,
+                    favicon_path: favicon,
+                    duration_seconds: 0,
+                    today_seconds: 0,
+                    weekly_seconds: 0,
+                    visit_count: 0,
+                    average_visit_seconds: 0,
+                    is_excluded: excluded != 0,
+                });
             entry.duration_seconds += d;
             entry.visit_count += 1;
         }
@@ -399,28 +410,29 @@ impl<'a> AnalyticsEngine<'a> {
 
         // Sort collections
         let mut top_apps: Vec<AppUsageItem> = app_map.into_values().collect();
-        top_apps.sort_by(|a, b| b.duration_seconds.cmp(&a.duration_seconds));
+        top_apps.sort_by_key(|a| std::cmp::Reverse(a.duration_seconds));
 
         let mut top_websites: Vec<WebsiteUsageItem> = web_map
             .into_values()
             .map(|mut w| {
-                if w.visit_count > 0 {
-                    w.average_visit_seconds = w.duration_seconds / w.visit_count;
-                }
+                w.average_visit_seconds =
+                    w.duration_seconds.checked_div(w.visit_count).unwrap_or(0);
                 w
             })
             .collect();
-        top_websites.sort_by(|a, b| b.duration_seconds.cmp(&a.duration_seconds));
+        top_websites.sort_by_key(|a| std::cmp::Reverse(a.duration_seconds));
 
         let mut category_distribution: Vec<CategoryBreakdown> = category_map
             .into_iter()
-            .map(|(category_name, (color, duration_seconds))| CategoryBreakdown {
-                category_name,
-                color,
-                duration_seconds,
-            })
+            .map(
+                |(category_name, (color, duration_seconds))| CategoryBreakdown {
+                    category_name,
+                    color,
+                    duration_seconds,
+                },
+            )
             .collect();
-        category_distribution.sort_by(|a, b| b.duration_seconds.cmp(&a.duration_seconds));
+        category_distribution.sort_by_key(|a| std::cmp::Reverse(a.duration_seconds));
 
         let hourly_distribution = hourly_buckets
             .into_iter()
@@ -445,11 +457,7 @@ impl<'a> AnalyticsEngine<'a> {
             cursor = cursor.succ_opt().unwrap_or(end_date + Duration::days(1));
         }
 
-        let daily_average_seconds = if day_count > 0 {
-            total_active_seconds / day_count
-        } else {
-            0
-        };
+        let daily_average_seconds = total_active_seconds.checked_div(day_count).unwrap_or(0);
 
         Ok(DashboardReport {
             start_date: start_date.format("%Y-%m-%d").to_string(),
@@ -524,7 +532,10 @@ impl<'a> AnalyticsEngine<'a> {
 
     pub fn query_app_detail(&self, app_identifier: &str) -> Result<Option<AppDetailReport>> {
         let apps = self.list_applications()?;
-        let Some(app) = apps.into_iter().find(|a| a.app_identifier == app_identifier) else {
+        let Some(app) = apps
+            .into_iter()
+            .find(|a| a.app_identifier == app_identifier)
+        else {
             return Ok(None);
         };
 
@@ -587,10 +598,14 @@ impl<'a> AnalyticsEngine<'a> {
              JOIN applications a ON s.application_id = a.id
              WHERE a.app_identifier = ?1 AND ai.ended_at > ?2 AND ai.started_at < ?3",
         )?;
-        let int_rows = int_stmt.query_map(
-            [app_identifier, &cs.to_rfc3339(), &ce.to_rfc3339()],
-            |r| Ok((r.get::<_, String>(0)?, r.get::<_, String>(1)?, r.get::<_, i64>(2)?)),
-        )?;
+        let int_rows =
+            int_stmt.query_map([app_identifier, &cs.to_rfc3339(), &ce.to_rfc3339()], |r| {
+                Ok((
+                    r.get::<_, String>(0)?,
+                    r.get::<_, String>(1)?,
+                    r.get::<_, i64>(2)?,
+                ))
+            })?;
         for row in int_rows {
             let (s_str, e_str, dur) = row?;
             for slice in split_at_local_midnight(
@@ -661,7 +676,7 @@ impl<'a> AnalyticsEngine<'a> {
                     today_seconds: today_sec,
                     weekly_seconds: week_sec,
                     visit_count: visit_cnt,
-                    average_visit_seconds: if visit_cnt > 0 { week_sec / visit_cnt } else { 0 },
+                    average_visit_seconds: week_sec.checked_div(visit_cnt).unwrap_or(0),
                 })
             },
         )?;
@@ -772,19 +787,20 @@ impl<'a> AnalyticsEngine<'a> {
              FROM idle_intervals
              WHERE started_at >= ?1 AND started_at < ?2",
         )?;
-        let idle_rows = idle_stmt.query_map([start_utc.to_rfc3339(), end_utc.to_rfc3339()], |r| {
-            let reason: String = r.get(1)?;
-            Ok(TimelineEntry {
-                id: r.get(0)?,
-                kind: "idle".to_string(),
-                title: format!("Inactive ({})", reason),
-                subtitle: "Excluded from active screen time".to_string(),
-                started_at: r.get(2)?,
-                ended_at: r.get(3)?,
-                duration_seconds: r.get::<_, i64>(4)?.max(0) as u64,
-                color: "#475569".to_string(),
-            })
-        })?;
+        let idle_rows =
+            idle_stmt.query_map([start_utc.to_rfc3339(), end_utc.to_rfc3339()], |r| {
+                let reason: String = r.get(1)?;
+                Ok(TimelineEntry {
+                    id: r.get(0)?,
+                    kind: "idle".to_string(),
+                    title: format!("Inactive ({})", reason),
+                    subtitle: "Excluded from active screen time".to_string(),
+                    started_at: r.get(2)?,
+                    ended_at: r.get(3)?,
+                    duration_seconds: r.get::<_, i64>(4)?.max(0) as u64,
+                    color: "#475569".to_string(),
+                })
+            })?;
         for row in idle_rows {
             entries.push(row?);
         }
@@ -795,17 +811,23 @@ impl<'a> AnalyticsEngine<'a> {
     }
 }
 
-pub fn local_range_to_utc(start_date: NaiveDate, end_date: NaiveDate) -> (DateTime<Utc>, DateTime<Utc>) {
+pub fn local_range_to_utc(
+    start_date: NaiveDate,
+    end_date: NaiveDate,
+) -> (DateTime<Utc>, DateTime<Utc>) {
     let start_local = Local
         .from_local_datetime(&start_date.and_hms_opt(0, 0, 0).unwrap())
         .earliest()
-        .unwrap_or_else(|| Local::now());
+        .unwrap_or_else(Local::now);
     let next_day = end_date.succ_opt().unwrap_or(end_date + Duration::days(1));
     let end_local = Local
         .from_local_datetime(&next_day.and_hms_opt(0, 0, 0).unwrap())
         .earliest()
-        .unwrap_or_else(|| Local::now());
-    (start_local.with_timezone(&Utc), end_local.with_timezone(&Utc))
+        .unwrap_or_else(Local::now);
+    (
+        start_local.with_timezone(&Utc),
+        end_local.with_timezone(&Utc),
+    )
 }
 
 fn parse_rfc3339_utc(s: &str) -> DateTime<Utc> {
@@ -905,7 +927,9 @@ mod tests {
         .unwrap();
 
         let analytics = AnalyticsEngine::new(&repo);
-        let report = analytics.query_dashboard_for_dates(today, today, today).unwrap();
+        let report = analytics
+            .query_dashboard_for_dates(today, today, today)
+            .unwrap();
 
         // Total active time must be 1800s (NOT 1800 + 600!)
         assert_eq!(report.total_active_seconds, 1800);
@@ -915,7 +939,9 @@ mod tests {
         assert_eq!(report.top_websites[0].domain, "github.com");
         assert_eq!(report.top_websites[0].duration_seconds, 600);
 
-        let timeline = analytics.query_timeline(&today.format("%Y-%m-%d").to_string()).unwrap();
+        let timeline = analytics
+            .query_timeline(&today.format("%Y-%m-%d").to_string())
+            .unwrap();
         assert_eq!(timeline.len(), 3); // 1 app + 1 website + 1 idle
     }
 }

@@ -101,7 +101,8 @@ impl StorageRepository {
     ) -> Result<i64> {
         let mut conn = self.db.conn();
         let tx = conn.transaction()?;
-        let app_id = Self::upsert_application_tx(&tx, app_identifier, display_name, executable, icon_path)?;
+        let app_id =
+            Self::upsert_application_tx(&tx, app_identifier, display_name, executable, icon_path)?;
         tx.commit()?;
         Ok(app_id)
     }
@@ -328,9 +329,8 @@ impl StorageRepository {
         let mut conn = self.db.conn();
         let tx = conn.transaction()?;
 
-        let mut stmt = tx.prepare(
-            "SELECT id, started_at FROM application_sessions WHERE ended_at IS NULL",
-        )?;
+        let mut stmt =
+            tx.prepare("SELECT id, started_at FROM application_sessions WHERE ended_at IS NULL")?;
         let orphaned: Vec<(String, String)> = stmt
             .query_map([], |row| Ok((row.get(0)?, row.get(1)?)))?
             .collect::<std::result::Result<Vec<_>, _>>()?;
@@ -356,7 +356,10 @@ impl StorageRepository {
 
         tx.commit()?;
         if count > 0 {
-            info!("Recovered {} interrupted session(s) from previous run", count);
+            info!(
+                "Recovered {} interrupted session(s) from previous run",
+                count
+            );
         }
         Ok(count)
     }
@@ -376,7 +379,15 @@ impl StorageRepository {
                 let excluded_json: String = r.get(4)?;
                 let privacy_json: String = r.get(5)?;
                 let theme: String = r.get(6)?;
-                Ok((idle, tracking, browser, autostart, excluded_json, privacy_json, theme))
+                Ok((
+                    idle,
+                    tracking,
+                    browser,
+                    autostart,
+                    excluded_json,
+                    privacy_json,
+                    theme,
+                ))
             },
         )?;
 

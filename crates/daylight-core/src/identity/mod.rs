@@ -1,6 +1,6 @@
+use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
-use serde::{Deserialize, Serialize};
 use tracing::debug;
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
@@ -103,23 +103,25 @@ impl IdentityResolver {
             return identity;
         }
 
-        let mut identity = if let Some((path, entry)) = self.find_desktop_entry(&canonical_id, resource_class) {
-            ApplicationIdentity {
-                app_identifier: canonical_id.clone(),
-                display_name: entry.name.unwrap_or_else(|| prettify_app_id(&canonical_id)),
-                executable: exe_from_pid.or_else(|| entry.exec.as_deref().and_then(extract_exec_binary)),
-                icon_name: entry.icon,
-                desktop_file_path: Some(path),
-            }
-        } else {
-            ApplicationIdentity {
-                app_identifier: canonical_id.clone(),
-                display_name: prettify_app_id(&canonical_id),
-                executable: exe_from_pid,
-                icon_name: None,
-                desktop_file_path: None,
-            }
-        };
+        let mut identity =
+            if let Some((path, entry)) = self.find_desktop_entry(&canonical_id, resource_class) {
+                ApplicationIdentity {
+                    app_identifier: canonical_id.clone(),
+                    display_name: entry.name.unwrap_or_else(|| prettify_app_id(&canonical_id)),
+                    executable: exe_from_pid
+                        .or_else(|| entry.exec.as_deref().and_then(extract_exec_binary)),
+                    icon_name: entry.icon,
+                    desktop_file_path: Some(path),
+                }
+            } else {
+                ApplicationIdentity {
+                    app_identifier: canonical_id.clone(),
+                    display_name: prettify_app_id(&canonical_id),
+                    executable: exe_from_pid,
+                    icon_name: None,
+                    desktop_file_path: None,
+                }
+            };
 
         if identity.display_name.is_empty() {
             identity.display_name = "Unknown Application".to_string();
@@ -130,7 +132,11 @@ impl IdentityResolver {
         identity
     }
 
-    fn find_desktop_entry(&self, app_id: &str, resource_class: &str) -> Option<(PathBuf, DesktopEntry)> {
+    fn find_desktop_entry(
+        &self,
+        app_id: &str,
+        resource_class: &str,
+    ) -> Option<(PathBuf, DesktopEntry)> {
         let candidates = [
             format!("{}.desktop", app_id),
             format!("{}.desktop", app_id.to_lowercase()),
@@ -264,7 +270,10 @@ mod tests {
 
     #[test]
     fn test_normalize_and_prettify() {
-        assert_eq!(normalize_app_id("org.kde.kcalc.desktop", "kcalc"), "org.kde.kcalc");
+        assert_eq!(
+            normalize_app_id("org.kde.kcalc.desktop", "kcalc"),
+            "org.kde.kcalc"
+        );
         assert_eq!(normalize_app_id("", "firefox"), "firefox");
         assert_eq!(prettify_app_id("org.kde.kcalc"), "Kcalc");
         assert_eq!(prettify_app_id("firefox"), "Firefox");
@@ -272,7 +281,8 @@ mod tests {
 
     #[test]
     fn test_desktop_file_resolution() {
-        let temp_dir = std::env::temp_dir().join(format!("daylight_id_test_{}", uuid::Uuid::new_v4()));
+        let temp_dir =
+            std::env::temp_dir().join(format!("daylight_id_test_{}", uuid::Uuid::new_v4()));
         std::fs::create_dir_all(&temp_dir).unwrap();
         let desktop_path = temp_dir.join("org.example.TestApp.desktop");
         std::fs::write(
