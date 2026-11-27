@@ -1,6 +1,6 @@
 use daylight_core::{
-    install_user_service, is_user_service_active, is_user_service_enabled, uninstall_user_service,
-    DaemonControlProxy, EngineStatusSnapshot,
+    install_user_service, is_user_service_active, is_user_service_enabled, uninstall_daylight,
+    uninstall_user_service, DaemonControlProxy, EngineStatusSnapshot, UninstallOptions,
 };
 
 #[tokio::main]
@@ -86,6 +86,18 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         "uninstall-service" => {
             uninstall_user_service()?;
             println!("Uninstalled systemd user unit.");
+        }
+        "uninstall" => {
+            let keep_data = args.iter().any(|a| a == "--keep-data");
+            let report = uninstall_daylight(UninstallOptions {
+                remove_data: !keep_data,
+                remove_binaries: true,
+            })
+            .await;
+            println!("Daylight uninstalled (daemon stopped: {}).", report.stopped_daemon);
+            for path in &report.removed_paths {
+                println!("  Removed: {}", path);
+            }
         }
         "install-browser-host" => {
             let host_exe = std::env::current_exe()?

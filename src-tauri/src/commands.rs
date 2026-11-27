@@ -7,8 +7,9 @@ use daylight_core::analytics::{
     TimelineEntry, WebsiteDetailReport, WebsiteUsageItem,
 };
 use daylight_core::{
-    install_user_service, uninstall_user_service, CategoryItem, DaemonControlProxy, Database,
-    EngineStatusSnapshot, StorageRepository, UserSettings,
+    install_user_service, uninstall_daylight as core_uninstall_daylight, uninstall_user_service,
+    CategoryItem, DaemonControlProxy, Database, EngineStatusSnapshot, StorageRepository,
+    UninstallOptions, UninstallReport, UserSettings,
 };
 
 pub struct AppState {
@@ -285,4 +286,23 @@ pub fn install_browser_host() -> Result<String, String> {
     let json = serde_json::to_string_pretty(&manifest).map_err(|e| e.to_string())?;
     std::fs::write(&manifest_path, json).map_err(|e| e.to_string())?;
     Ok(manifest_path.to_string_lossy().into_owned())
+}
+
+#[tauri::command]
+pub async fn uninstall_daylight(
+    app: tauri::AppHandle,
+    remove_data: bool,
+) -> Result<UninstallReport, String> {
+    let report = core_uninstall_daylight(UninstallOptions {
+        remove_data,
+        remove_binaries: true,
+    })
+    .await;
+
+    tauri::async_runtime::spawn(async move {
+        tokio::time::sleep(std::time::Duration::from_millis(1200)).await;
+        app.exit(0);
+    });
+
+    Ok(report)
 }

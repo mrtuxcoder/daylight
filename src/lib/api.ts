@@ -7,6 +7,7 @@ import type {
   DashboardReport,
   DateRangeSpec,
   TimelineEntry,
+  UninstallReport,
   UserSettings,
   WebsiteDetailReport,
   WebsiteUsageItem,
@@ -64,4 +65,7 @@ export const api = {
   deleteAllData: () => invoke<void>("delete_all_data"),
 
   installBrowserHost: () => invoke<string>("install_browser_host"),
+
+  uninstallDaylight: (removeData: boolean) =>
+    invoke<UninstallReport>("uninstall_daylight", { removeData }),
 };

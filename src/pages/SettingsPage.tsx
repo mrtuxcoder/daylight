@@ -28,6 +28,8 @@ export function SettingsPage({
   const [newCatColor, setNewCatColor] = useState("#3b82f6");
   const [feedback, setFeedback] = useState<string | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [confirmUninstall, setConfirmUninstall] = useState(false);
+  const [uninstallDeleteData, setUninstallDeleteData] = useState(false);
 
   const loadAll = async () => {
     try {
@@ -401,6 +403,59 @@ export function SettingsPage({
               </button>
               <button
                 onClick={() => setConfirmDelete(false)}
+                className="rounded-lg border border-surface-700 px-3 py-2 text-xs text-slate-300 hover:bg-surface-800"
+              >
+                Cancel
+              </button>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Uninstall Daylight */}
+      <div className="rounded-xl border border-rose-500/30 bg-surface-900 p-5 space-y-3">
+        <h2 className="text-sm font-medium text-rose-300">Uninstall Daylight</h2>
+        <p className="text-xs text-slate-400">
+          Stops the background daemon, unloads the KWin Wayland script, removes
+          the systemd user service, Firefox native host manifest, desktop
+          shortcuts, and installed binaries.
+        </p>
+        <label className="flex cursor-pointer items-center gap-2 text-xs text-slate-300">
+          <input
+            type="checkbox"
+            checked={uninstallDeleteData}
+            onChange={(e) => setUninstallDeleteData(e.target.checked)}
+            className="h-4 w-4 accent-rose-500"
+          />
+          <span>Also delete my collected screen-time database and backups</span>
+        </label>
+        <div className="pt-1">
+          {!confirmUninstall ? (
+            <button
+              onClick={() => setConfirmUninstall(true)}
+              className="rounded-lg border border-rose-500/40 bg-rose-500/10 px-3.5 py-2 text-xs font-medium text-rose-300 hover:bg-rose-500/20"
+            >
+              Uninstall Daylight
+            </button>
+          ) : (
+            <div className="flex items-center gap-2">
+              <button
+                onClick={() =>
+                  void api
+                    .uninstallDaylight(uninstallDeleteData)
+                    .then((res) =>
+                      setFeedback(
+                        `Uninstalled (${res.removed_paths.length} items removed). Daylight will now close.`
+                      )
+                    )
+                    .catch((e) => setFeedback(`Uninstall failed: ${String(e)}`))
+                }
+                className="rounded-lg bg-rose-600 px-3.5 py-2 text-xs font-medium text-white hover:bg-rose-500"
+              >
+                Confirm Uninstall &amp; Exit
+              </button>
+              <button
+                onClick={() => setConfirmUninstall(false)}
                 className="rounded-lg border border-surface-700 px-3 py-2 text-xs text-slate-300 hover:bg-surface-800"
               >
                 Cancel

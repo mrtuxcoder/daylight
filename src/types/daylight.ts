@@ -151,3 +151,8 @@ export interface UserSettings {
   privacy_preferences: PrivacyPreferences;
   theme: "dark" | "light" | string;
 }
+
+export interface UninstallReport {
+  stopped_daemon: boolean;
+  removed_paths: string[];
+}

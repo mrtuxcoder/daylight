@@ -7,8 +7,9 @@ use tokio::sync::{mpsc, watch};
 use uuid::Uuid;
 
 use daylight_core::{
-    generate_systemd_unit, EngineCommand, EngineConfig, EngineEvent, EngineStatusSnapshot,
-    InstanceLock, ProviderType, Result, TrackingEngine, TrackingProvider, WindowEvent,
+    generate_systemd_unit, uninstall_daylight_in_dirs, EngineCommand, EngineConfig, EngineEvent,
+    EngineStatusSnapshot, InstanceLock, ProviderType, Result, TrackingEngine, TrackingProvider,
+    UninstallOptions, WindowEvent,
 };
 
 #[test]
@@ -149,4 +150,43 @@ async fn test_engine_pause_resume_ignores_events_while_paused() {
         }
     }
     assert_eq!(started, vec!["firefox", "org.kde.konsole"]);
+}
+
+#[test]
+fn test_uninstall_daylight_in_dirs() {
+    let root = std::env::temp_dir().join(format!("daylight_uninst_{}", Uuid::new_v4()));
+    let home = root.join("home");
+    let data_home = home.join(".local/share");
+    let rt = root.join("runtime");
+
+    // Populate simulated installed files
+    std::fs::create_dir_all(home.join(".mozilla/native-messaging-hosts")).unwrap();
+    std::fs::write(home.join(".mozilla/native-messaging-hosts/org.daylight.browser.json"), "{}").unwrap();
+    std::fs::create_dir_all(data_home.join("applications")).unwrap();
+    std::fs::write(data_home.join("applications/daylight.desktop"), "").unwrap();
+    std::fs::create_dir_all(home.join("Desktop")).unwrap();
+    std::fs::write(home.join("Desktop/daylight.desktop"), "").unwrap();
+    std::fs::create_dir_all(home.join(".local/bin")).unwrap();
+    std::fs::write(home.join(".local/bin/daylight-desktop"), "").unwrap();
+    std::fs::create_dir_all(data_home.join("daylight")).unwrap();
+    std::fs::write(data_home.join("daylight/daylight.db"), "").unwrap();
+    std::fs::create_dir_all(rt.join("daylight")).unwrap();
+
+    let removed = uninstall_daylight_in_dirs(
+        &home,
+        &data_home,
+        Some(&rt),
+        &UninstallOptions {
+            remove_data: true,
+            remove_binaries: true,
+        },
+    );
+
+    assert!(removed.len() >= 6);
+    assert!(!home.join("Desktop/daylight.desktop").exists());
+    assert!(!home.join(".local/bin/daylight-desktop").exists());
+    assert!(!data_home.join("daylight").exists());
+    assert!(!rt.join("daylight").exists());
+
+    let _ = std::fs::remove_dir_all(&root);
 }

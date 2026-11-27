@@ -1,6 +1,8 @@
 use std::path::{Path, PathBuf};
 use std::process::Command;
+use serde::{Deserialize, Serialize};
 
+use crate::daemon::DaemonControlProxy;
 use crate::error::{DaylightError, Result};
 
 pub const SERVICE_NAME: &str = "daylightd.service";
@@ -92,4 +94,104 @@ fn run_systemctl(args: &[&str]) -> Result<()> {
         )));
     }
     Ok(())
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct UninstallOptions {
+    pub remove_data: bool,
+    pub remove_binaries: bool,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct UninstallReport {
+    pub stopped_daemon: bool,
+    pub removed_paths: Vec<String>,
+}
+
+/// Cleanly uninstalls Daylight user-space components (daemon, systemd unit, Firefox host,
+/// desktop launchers, icon, and optionally SQLite data and `~/.local/bin` binaries).
+pub async fn uninstall_daylight(options: UninstallOptions) -> UninstallReport {
+    let mut stopped_daemon = false;
+
+    if let Ok(conn) = zbus::Connection::session().await {
+        if let Ok(proxy) = DaemonControlProxy::new(&conn).await {
+            if proxy.stop().await.unwrap_or(false) {
+                stopped_daemon = true;
+                tokio::time::sleep(std::time::Duration::from_millis(300)).await;
+            }
+        }
+    }
+
+    let _ = uninstall_user_service();
+
+    let home = std::env::var_os("HOME")
+        .map(PathBuf::from)
+        .unwrap_or_else(|| PathBuf::from("/tmp"));
+    let data_home = std::env::var_os("XDG_DATA_HOME")
+        .map(PathBuf::from)
+        .unwrap_or_else(|| home.join(".local/share"));
+    let runtime_dir = std::env::var_os("XDG_RUNTIME_DIR").map(PathBuf::from);
+
+    let removed_paths = uninstall_daylight_in_dirs(
+        &home,
+        &data_home,
+        runtime_dir.as_deref(),
+        &options,
+    );
+
+    UninstallReport {
+        stopped_daemon,
+        removed_paths,
+    }
+}
+
+pub fn uninstall_daylight_in_dirs(
+    home: &Path,
+    data_home: &Path,
+    runtime_dir: Option<&Path>,
+    options: &UninstallOptions,
+) -> Vec<String> {
+    let mut removed = Vec::new();
+
+    let mut files_to_remove = vec![
+        home.join(".mozilla/native-messaging-hosts/org.daylight.browser.json"),
+        data_home.join("applications/daylight.desktop"),
+        home.join("Desktop/daylight.desktop"),
+        data_home.join("icons/hicolor/scalable/apps/daylight.svg"),
+    ];
+
+    if options.remove_binaries {
+        let local_bin = home.join(".local/bin");
+        for bin in [
+            "daylight-desktop",
+            "daylightd",
+            "daylight-ctl",
+            "daylight-native-host",
+            "daylight-diag",
+        ] {
+            files_to_remove.push(local_bin.join(bin));
+        }
+    }
+
+    for path in files_to_remove {
+        if path.exists() && std::fs::remove_file(&path).is_ok() {
+            removed.push(path.to_string_lossy().into_owned());
+        }
+    }
+
+    if options.remove_data {
+        let data_dir = data_home.join("daylight");
+        if data_dir.exists() && std::fs::remove_dir_all(&data_dir).is_ok() {
+            removed.push(data_dir.to_string_lossy().into_owned());
+        }
+    }
+
+    if let Some(rt) = runtime_dir {
+        let rt_dir = rt.join("daylight");
+        if rt_dir.exists() && std::fs::remove_dir_all(&rt_dir).is_ok() {
+            removed.push(rt_dir.to_string_lossy().into_owned());
+        }
+    }
+
+    removed
 }

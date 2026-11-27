@@ -130,6 +130,7 @@ pub fn run() {
             commands::export_all_json,
             commands::delete_all_data,
             commands::install_browser_host,
+            commands::uninstall_daylight,
         ])
         .run(tauri::generate_context!())
         .expect("error while running Daylight desktop application");

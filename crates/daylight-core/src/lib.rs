@@ -14,7 +14,8 @@ pub use daemon::{
     run_daemon,
     service::{
         generate_systemd_unit, install_user_service, is_user_service_active,
-        is_user_service_enabled, uninstall_user_service,
+        is_user_service_enabled, uninstall_daylight, uninstall_daylight_in_dirs,
+        uninstall_user_service, UninstallOptions, UninstallReport,
     },
     DaemonControlProxy, InstanceLock,
 };
