@@ -25,6 +25,11 @@
   </description>
   <launchable type="desktop-id">daylight.desktop</launchable>
   <releases>
+    <release version="0.1.2" date="2026-11-27">
+      <description>
+        <p>Add AppImage desktop category, MV3 Firefox extension, and release checksums.</p>
+      </description>
+    </release>
     <release version="0.1.1" date="2026-11-27">
       <description>
         <p>Bundle daylightd and daylight-native-host inside the AppImage and track Cargo.lock.</p>

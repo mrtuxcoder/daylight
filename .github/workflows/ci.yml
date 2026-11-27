@@ -44,7 +44,9 @@ jobs:
         run: cargo build --release -p daylight-core
 
       - name: Run clippy
-        run: cargo clippy --workspace --all-targets -- -D warnings
+        run: |
+          mkdir -p dist
+          cargo clippy --workspace --all-targets -- -D warnings
 
   frontend:
     name: Frontend (tsc & vite build)
