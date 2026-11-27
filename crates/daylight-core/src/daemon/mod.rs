@@ -15,7 +15,7 @@ use crate::db::repository::StorageRepository;
 use crate::db::Database;
 use crate::engine::{EngineCommand, EngineConfig, EngineStatusSnapshot, TrackingEngine};
 use crate::error::{DaylightError, Result};
-use crate::provider::kwin::KWinWaylandProvider;
+use crate::provider::detect_provider;
 
 pub const DAEMON_DBUS_SERVICE: &str = "org.daylight.Daemon";
 pub const DAEMON_DBUS_PATH: &str = "/org/daylight/Daemon";
@@ -176,7 +176,7 @@ pub async fn run_daemon(db_path: Option<PathBuf>) -> Result<()> {
     )
     .await?;
 
-    let provider = KWinWaylandProvider::new();
+    let provider = detect_provider();
     let config = EngineConfig {
         idle_threshold_seconds: settings.idle_threshold_seconds,
     };

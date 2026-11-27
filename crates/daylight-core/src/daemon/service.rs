@@ -193,5 +193,15 @@ pub fn uninstall_daylight_in_dirs(
         }
     }
 
+    let gnome_ext_dir = data_home.join("gnome-shell/extensions/daylight@daylight.local");
+    if gnome_ext_dir.exists() {
+        let _ = Command::new("gnome-extensions")
+            .args(["disable", "daylight@daylight.local"])
+            .output();
+        if std::fs::remove_dir_all(&gnome_ext_dir).is_ok() {
+            removed.push(gnome_ext_dir.to_string_lossy().into_owned());
+        }
+    }
+
     removed
 }

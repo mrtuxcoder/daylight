@@ -28,7 +28,10 @@ pub use error::{DaylightError, Result};
 pub use identity::{ApplicationIdentity, IdentityResolver};
 pub use idle::{IdleSupervisor, InactivityStateMachine, RawInactivityInput, SystemState};
 pub use model::{ProviderType, WindowEvent};
-pub use provider::{kwin::KWinWaylandProvider, TrackingProvider};
+pub use provider::{
+    detect_desktop_environment, detect_provider, gnome::GnomeWaylandProvider,
+    kwin::KWinWaylandProvider, AnyTrackingProvider, TrackingProvider,
+};
 pub use session::{
     interval::{split_at_local_midnight, ActivityInterval, DaySlice, IdleInterval, InactivityReason},
     ApplicationSession, SessionManager, SessionStatus, SessionUpdate, TimePoint,

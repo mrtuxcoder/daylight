@@ -1,6 +1,6 @@
 # Daylight v0.1
 
-**Daylight** is a privacy-first, local-only Linux desktop screen time and digital activity tracker designed for **KDE Plasma 6.8.3 (Wayland)** on Fedora Linux.
+**Daylight** is a privacy-first, local-only Linux desktop screen time and digital activity tracker designed for **KDE Plasma (Wayland)** and **GNOME (Wayland)** across Linux distributions.
 
 ## Core Principles
 

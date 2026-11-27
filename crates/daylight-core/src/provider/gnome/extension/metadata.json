@@ -1,0 +1,7 @@
+{
+  "uuid": "daylight@daylight.local",
+  "name": "Daylight Active Window Bridge",
+  "description": "Privacy-first active window focus bridge for Daylight on GNOME Wayland.",
+  "shell-version": ["45", "46", "47", "48", "49"],
+  "version": 1
+}
