@@ -68,11 +68,12 @@ jobs:
           cp packaging/daylight.desktop packaging/daylight.svg README.md docs/SETUP.md "${STAGE}/"
           cp -r extensions/firefox/manifest.json extensions/firefox/src extensions/firefox/dist "${STAGE}/firefox-extension/"
           tar -czf "daylight-${TAG}-linux-x86_64.tar.gz" "${STAGE}"
+          git archive --format=zip --prefix="daylight-${TAG}/" -o "daylight-${TAG}-source.zip" HEAD
 
-      - name: Upload AppImage and tarball to GitHub Release
+      - name: Upload AppImage, tarball, and source zip to GitHub Release
         uses: softprops/action-gh-release@v2
         with:
           files: |
             target/release/bundle/appimage/*.AppImage
             daylight-*-linux-x86_64.tar.gz
-          generate_release_notes: true
+            daylight-*-source.zip

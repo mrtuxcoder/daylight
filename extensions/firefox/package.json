@@ -1,6 +1,6 @@
 {
   "name": "daylight-firefox-extension",
-  "version": "0.2.0",
+  "version": "0.1.0",
   "description": "Daylight privacy-first active tab tracker for Firefox",
   "private": true,
   "scripts": {
