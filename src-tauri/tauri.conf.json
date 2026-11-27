@@ -1,12 +1,12 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "Daylight",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "identifier": "org.daylight.desktop",
   "build": {
     "beforeDevCommand": "npm run dev",
     "devUrl": "http://localhost:1420",
-    "beforeBuildCommand": "npm run build",
+    "beforeBuildCommand": "cargo build --release -p daylight-core && npm run build",
     "frontendDist": "../dist"
   },
   "app": {
@@ -27,6 +27,10 @@
     "active": true,
     "targets": ["appimage"],
     "icon": ["icons/icon.png"],
+    "resources": {
+      "../target/release/daylightd": "bin/daylightd",
+      "../target/release/daylight-native-host": "bin/daylight-native-host"
+    },
     "linux": {
       "appimage": {
         "bundleMediaFramework": false

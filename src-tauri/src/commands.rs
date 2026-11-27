@@ -1,6 +1,6 @@
 use chrono::Local;
 use std::path::PathBuf;
-use tauri::State;
+use tauri::{Manager, State};
 
 use daylight_core::analytics::{
     AnalyticsEngine, AppDetailReport, AppUsageItem, DashboardReport, DateRangeSpec,
@@ -113,6 +113,7 @@ pub fn get_settings(state: State<'_, AppState>) -> Result<UserSettings, String> 
 
 #[tauri::command]
 pub async fn update_settings(
+    app: tauri::AppHandle,
     state: State<'_, AppState>,
     settings: UserSettings,
 ) -> Result<(), String> {
@@ -124,13 +125,9 @@ pub async fn update_settings(
 
     if prev.start_on_login != settings.start_on_login {
         if settings.start_on_login {
-            if let Ok(exe) = std::env::current_exe() {
-                if let Some(dir) = exe.parent() {
-                    let daemon_bin = dir.join("daylightd");
-                    if daemon_bin.exists() {
-                        let _ = install_user_service(&daemon_bin, true);
-                    }
-                }
+            let res_dir = app.path().resource_dir().ok();
+            if let Some(daemon_bin) = crate::ensure_persistent_binary("daylightd", res_dir.as_deref()) {
+                let _ = install_user_service(&daemon_bin, true);
             }
         } else {
             let _ = uninstall_user_service();
@@ -257,16 +254,9 @@ pub fn delete_all_data(state: State<'_, AppState>) -> Result<(), String> {
 }
 
 #[tauri::command]
-pub fn install_browser_host() -> Result<String, String> {
-    let host_exe = std::env::current_exe()
-        .ok()
-        .and_then(|p| p.parent().map(|d| d.join("daylight-native-host")))
-        .filter(|p| p.exists())
-        .or_else(|| {
-            std::env::var_os("HOME")
-                .map(|h| PathBuf::from(h).join(".local/bin/daylight-native-host"))
-                .filter(|p| p.exists())
-        })
+pub fn install_browser_host(app: tauri::AppHandle) -> Result<String, String> {
+    let res_dir = app.path().resource_dir().ok();
+    let host_exe = crate::ensure_persistent_binary("daylight-native-host", res_dir.as_deref())
         .ok_or_else(|| "daylight-native-host binary not found".to_string())?;
 
     let home = std::env::var_os("HOME")
