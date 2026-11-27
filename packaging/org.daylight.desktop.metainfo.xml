@@ -15,6 +15,7 @@
   </description>
   <launchable type="desktop-id">daylight.desktop</launchable>
   <releases>
+    <release version="0.2.0" date="2026-11-27" />
     <release version="0.1.0" date="2026-11-27" />
   </releases>
 </component>

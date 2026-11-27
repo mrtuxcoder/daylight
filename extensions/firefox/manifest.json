@@ -1,7 +1,7 @@
 {
   "manifest_version": 2,
   "name": "Daylight Activity Tracker",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Privacy-first local website screen time tracker for Daylight. Tracks only foreground active tabs; excludes private windows.",
   "permissions": [
     "tabs",
