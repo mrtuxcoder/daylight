@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>org.daylight.desktop</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>MIT</project_license>
+  <name>Daylight</name>
+  <summary>Privacy-first local Linux screen time and digital activity tracker</summary>
+  <description>
+    <p>
+      Daylight is a local-first digital wellbeing and screen time application built
+      for Linux and KDE Plasma Wayland. It records active application usage,
+      idle/lock/suspend periods, and optional foreground browser website visits
+      into a local SQLite database without cloud accounts, telemetry, or surveillance.
+    </p>
+  </description>
+  <launchable type="desktop-id">daylight.desktop</launchable>
+  <releases>
+    <release version="0.1.0" date="2026-11-27" />
+  </releases>
+</component>

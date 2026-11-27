@@ -1,0 +1,11 @@
+[Desktop Entry]
+Name=Daylight
+Comment=Privacy-first local screen time and digital activity tracker
+Exec=daylight-desktop
+Icon=daylight
+Terminal=false
+Type=Application
+Categories=Utility;Monitor;System;
+Keywords=screen time;activity;wellbeing;tracker;productivity;
+StartupNotify=true
+StartupWMClass=daylight-desktop

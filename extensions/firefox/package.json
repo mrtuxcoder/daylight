@@ -1,0 +1,14 @@
+{
+  "name": "daylight-firefox-extension",
+  "version": "0.1.0",
+  "description": "Daylight privacy-first active tab tracker for Firefox",
+  "private": true,
+  "scripts": {
+    "build": "tsc",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.0",
+    "@types/firefox-webext-browser": "^120.0.0"
+  }
+}

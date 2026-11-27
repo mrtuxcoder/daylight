@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Daylight Activity Tracker</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 14px;
+      width: 260px;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #0f172a;
+      color: #f8fafc;
+      font-size: 13px;
+    }
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      font-weight: 600;
+      font-size: 14px;
+    }
+    .badge {
+      padding: 2px 8px;
+      border-radius: 9999px;
+      font-size: 11px;
+      font-weight: 500;
+    }
+    .ok { background: #064e3b; color: #34d399; }
+    .warn { background: #78350f; color: #fbbf24; }
+    .card {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 10px;
+    }
+    .label { color: #94a3b8; font-size: 11px; margin-bottom: 4px; }
+    .value { font-weight: 500; word-break: break-all; }
+    .note { color: #64748b; font-size: 11px; margin-top: 10px; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <span>Daylight</span>
+    <span id="status-badge" class="badge warn">Checking...</span>
+  </div>
+  <div class="card">
+    <div class="label">Active Foreground Domain</div>
+    <div id="domain-value" class="value">—</div>
+  </div>
+  <div class="note">Local-first tracking. Private windows are excluded.</div>
+  <script type="module" src="../dist/popup.js"></script>
+</body>
+</html>

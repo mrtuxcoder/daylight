@@ -1,0 +1,14 @@
+[Unit]
+Description=Daylight Privacy-First Screen Time Tracking Daemon
+PartOf=graphical-session.target
+After=graphical-session.target
+
+[Service]
+Type=simple
+ExecStart=@DAYLIGHTD_PATH@
+Restart=on-failure
+RestartSec=3
+Environment=RUST_LOG=daylight_core=info
+
+[Install]
+WantedBy=graphical-session.target
